@@ -1,0 +1,7 @@
+{
+  "id": "library_loans",
+  "title": "Renewing a book early shortens the loan",
+  "difficulty": "medium",
+  "bug_type": "date logic",
+  "review_status": "needs human check"
+}

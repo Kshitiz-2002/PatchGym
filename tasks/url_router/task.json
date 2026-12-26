@@ -1,0 +1,7 @@
+{
+  "id": "url_router",
+  "title": "A fixed address opens the wrong page",
+  "difficulty": "medium",
+  "bug_type": "wrong precedence",
+  "review_status": "needs human check"
+}

@@ -1,0 +1,20 @@
+--- a/shop/service.py
++++ b/shop/service.py
+@@ -13,8 +13,15 @@
+         """Reserve all lines. Raises OutOfStock or ValueError if the order is refused."""
+         if not lines:
+             raise ValueError("an order needs at least one line")
+-        for item, count in lines:
+-            self._stock.reserve(item, count)
++        reserved: list[tuple[str, int]] = []
++        try:
++            for item, count in lines:
++                self._stock.reserve(item, count)
++                reserved.append((item, count))
++        except Exception:
++            for item, count in reserved:
++                self._stock.release(item, count)
++            raise
+         order = Order(len(self._orders) + 1, list(lines))
+         self._orders[order.number] = order
+         return order

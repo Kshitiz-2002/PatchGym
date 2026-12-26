@@ -1,0 +1,7 @@
+{
+  "id": "statement_pages",
+  "title": "Payments are missing between two pages",
+  "difficulty": "medium",
+  "bug_type": "pagination with ties",
+  "review_status": "needs human check"
+}

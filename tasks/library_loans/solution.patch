@@ -1,0 +1,11 @@
+--- a/library/desk.py
++++ b/library/desk.py
+@@ -29,7 +29,7 @@
+         if loan.renewals >= MAX_RENEWALS:
+             raise LoanError(f"{title} cannot be renewed again")
+         loan.renewals += 1
+-        loan.due = due_date(loan.kind, today)
++        loan.due = due_date(loan.kind, loan.due)
+         return loan.due
+ 
+     def give_back(self, title: str, today: date) -> int:

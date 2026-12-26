@@ -1,0 +1,7 @@
+{
+  "id": "mail_templates",
+  "title": "A loop changes text that comes after it",
+  "difficulty": "medium",
+  "bug_type": "variable scope",
+  "review_status": "needs human check"
+}

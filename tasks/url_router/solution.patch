@@ -1,0 +1,14 @@
+--- a/web/pattern.py
++++ b/web/pattern.py
+@@ -28,9 +28,9 @@
+                 return None
+         return values
+ 
+-    def rank(self) -> tuple[int, int]:
++    def rank(self) -> list[bool]:
+         """Patterns with a lower rank are tried first."""
+-        return (-len(self.parts), len(self.text))
++        return [is_placeholder(part) for part in self.parts]
+ 
+ 
+ def is_placeholder(part: str) -> bool:

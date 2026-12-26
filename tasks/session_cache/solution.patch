@@ -1,0 +1,12 @@
+--- a/cache/cache.py
++++ b/cache/cache.py
+@@ -46,6 +46,9 @@
+         return sum(not entry.expired(now) for entry in self._entries.values())
+ 
+     def _make_room(self) -> None:
++        now = self._clock()
++        for key in [key for key, entry in self._entries.items() if entry.expired(now)]:
++            del self._entries[key]
+         while len(self._entries) >= self._max_size:
+             self._entries.popitem(last=False)
+             self.stats.evicted += 1

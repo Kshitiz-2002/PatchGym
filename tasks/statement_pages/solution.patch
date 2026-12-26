@@ -1,0 +1,15 @@
+--- a/bank/cursor.py
++++ b/bank/cursor.py
+@@ -6,9 +6,10 @@
+ 
+ 
+ def make_cursor(last: Payment) -> str:
+-    return last.day.isoformat()
++    return f"{last.day.isoformat()}/{last.number}"
+ 
+ 
+ def is_after_cursor(payment: Payment, cursor: str) -> bool:
+     """Whether a payment comes later in the statement, which means it is older."""
+-    return payment.day < date.fromisoformat(cursor)
++    day, _, number = cursor.partition("/")
++    return (payment.day, payment.number) < (date.fromisoformat(day), int(number))

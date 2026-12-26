@@ -1,0 +1,7 @@
+{
+  "id": "session_cache",
+  "title": "Active users are logged out when the cache is full",
+  "difficulty": "medium",
+  "bug_type": "expired entries still count",
+  "review_status": "needs human check"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "stock_reservation",
+  "title": "Failed orders keep part of the stock",
+  "difficulty": "medium",
+  "bug_type": "missing rollback",
+  "review_status": "needs human check"
+}
