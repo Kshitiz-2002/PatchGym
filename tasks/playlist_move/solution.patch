@@ -1,0 +1,11 @@
+--- a/player/playlist.py
++++ b/player/playlist.py
+@@ -23,8 +23,6 @@
+         """Move the song at `position` so that it ends up at `target`."""
+         source, destination = self._index(position), self._index(target)
+         song = self._songs.pop(source)
+-        if destination > source:
+-            destination -= 1
+         self._songs.insert(destination, song)
+ 
+     def _index(self, position: int) -> int:

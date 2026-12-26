@@ -1,0 +1,7 @@
+{
+  "id": "sensor_report",
+  "title": "Freezing point is left out of the average",
+  "difficulty": "easy",
+  "bug_type": "zero treated as missing",
+  "review_status": "needs human check"
+}

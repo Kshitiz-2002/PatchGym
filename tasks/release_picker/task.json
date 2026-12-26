@@ -1,0 +1,7 @@
+{
+  "id": "release_picker",
+  "title": "Update check misses version 1.10",
+  "difficulty": "easy",
+  "bug_type": "text compared instead of numbers",
+  "review_status": "needs human check"
+}

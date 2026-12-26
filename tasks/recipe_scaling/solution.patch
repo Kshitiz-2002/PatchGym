@@ -1,0 +1,21 @@
+--- a/cookbook/scaling.py
++++ b/cookbook/scaling.py
+@@ -1,12 +1,13 @@
+ """Converts a recipe to a different number of servings."""
+ 
+-from cookbook.recipe import Recipe
++from cookbook.recipe import Ingredient, Recipe
+ 
+ 
+ def scale(recipe: Recipe, servings: int) -> Recipe:
+     """The same recipe for `servings` people."""
+     factor = servings / recipe.servings
+-    scaled = Recipe(recipe.title, servings, list(recipe.ingredients))
+-    for ingredient in scaled.ingredients:
+-        ingredient.amount = round(ingredient.amount * factor, 2)
+-    return scaled
++    ingredients = [
++        Ingredient(item.name, round(item.amount * factor, 2), item.unit)
++        for item in recipe.ingredients
++    ]
++    return Recipe(recipe.title, servings, ingredients)

@@ -1,0 +1,15 @@
+--- a/blog/slug.py
++++ b/blog/slug.py
+@@ -17,6 +17,9 @@
+ def unique_slug(title: str, taken: Container[str]) -> str:
+     """A slug that is not in `taken`. A number is added if necessary."""
+     slug = slugify(title)
+-    if slug in taken:
+-        return f"{slug}-2"
+-    return slug
++    if slug not in taken:
++        return slug
++    number = 2
++    while f"{slug}-{number}" in taken:
++        number += 1
++    return f"{slug}-{number}"

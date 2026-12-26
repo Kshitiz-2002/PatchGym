@@ -1,0 +1,7 @@
+{
+  "id": "playlist_move",
+  "title": "Dragging a song down lands one place too early",
+  "difficulty": "easy",
+  "bug_type": "off by one",
+  "review_status": "needs human check"
+}

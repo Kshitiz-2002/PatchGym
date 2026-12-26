@@ -1,0 +1,7 @@
+{
+  "id": "expense_import",
+  "title": "Refunds are added instead of subtracted",
+  "difficulty": "easy",
+  "bug_type": "parsing",
+  "review_status": "needs human check"
+}

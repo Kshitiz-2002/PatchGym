@@ -1,0 +1,7 @@
+{
+  "id": "recipe_scaling",
+  "title": "Scaling a recipe changes the original",
+  "difficulty": "easy",
+  "bug_type": "shared mutable data",
+  "review_status": "needs human check"
+}

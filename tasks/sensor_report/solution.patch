@@ -1,0 +1,11 @@
+--- a/station/stats.py
++++ b/station/stats.py
+@@ -15,7 +15,7 @@
+ 
+ def usable_values(readings: list[Reading]) -> list[float]:
+     """The values of all readings where the sensor worked."""
+-    return [reading.celsius for reading in readings if reading.celsius]
++    return [reading.celsius for reading in readings if reading.celsius is not None]
+ 
+ 
+ def summarize(readings: list[Reading]) -> Summary | None:

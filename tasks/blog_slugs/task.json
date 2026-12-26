@@ -1,0 +1,7 @@
+{
+  "id": "blog_slugs",
+  "title": "Two blog posts share one address",
+  "difficulty": "easy",
+  "bug_type": "incomplete uniqueness check",
+  "review_status": "needs human check"
+}

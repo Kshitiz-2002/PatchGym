@@ -1,0 +1,12 @@
+--- a/expenses/amounts.py
++++ b/expenses/amounts.py
+@@ -11,7 +11,8 @@
+     if match is None:
+         raise ValueError(f"not an amount: {text!r}")
+     whole, cents = match.groups()
+-    return int(whole.replace(",", "")) * 100 + int(cents or 0)
++    amount = int(whole.replace(",", "")) * 100 + int(cents or 0)
++    return -amount if text.strip().startswith("(") else amount
+ 
+ 
+ def format_amount(cents: int) -> str:
