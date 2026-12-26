@@ -19,3 +19,14 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest -m "not docker"
+
+  docker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: python -c "from patchgym.docker_sandbox import build_image; build_image()"
+      - run: pytest -m docker
