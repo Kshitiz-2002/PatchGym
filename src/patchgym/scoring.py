@@ -41,18 +41,26 @@ def judge(cases: list[CaseResult] | None, expected: set[str]) -> tuple[bool, str
     return True, "all hidden tests passed"
 
 
-def score(task: Task, diff: str) -> Score:
-    """Apply the diff to a clean copy, restore the tests, add the hidden ones, run them."""
+def score_runs(task: Task, diff: str, runs: int) -> list[Score]:
+    """Apply the diff to a clean copy, restore the tests, add the hidden ones, run them.
+
+    More than one run is only used by the validator, to catch flaky tests.
+    """
     with DockerSandbox() as sandbox:
         sandbox.load(task.project)
         if diff:
             try:
                 sandbox.apply_diff(diff)
             except SandboxError as error:
-                return Score(passed=False, reason=f"the diff does not apply: {error}")
+                failed = Score(passed=False, reason=f"the diff does not apply: {error}")
+                return [failed] * runs
         sandbox.restore_test_files(task.project)
         sandbox.add({**task.hidden_tests, CANARY: CANARY_CODE})
-        report = sandbox.pytest("tests", "hidden_tests")
+        return [_run_once(task, sandbox) for _ in range(runs)]
+
+
+def _run_once(task: Task, sandbox: DockerSandbox) -> Score:
+    report = sandbox.pytest("tests", "hidden_tests")
     passed, reason = judge(report.cases, expected_tests(task.hidden_tests))
     return Score(
         passed=passed,
@@ -60,3 +68,7 @@ def score(task: Task, diff: str) -> Score:
         cases=[case for case in report.cases or [] if case.test_id != CANARY_TEST],
         output=trim_output(report.output),
     )
+
+
+def score(task: Task, diff: str) -> Score:
+    return score_runs(task, diff, runs=1)[0]

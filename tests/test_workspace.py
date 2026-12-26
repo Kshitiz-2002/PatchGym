@@ -1,7 +1,7 @@
 import pytest
 
 from patchgym.actions import ActionError
-from patchgym.workspace import Workspace, changed_files, make_diff
+from patchgym.workspace import Workspace, changed_files, make_diff, patch_to_edits
 
 
 @pytest.fixture
@@ -63,3 +63,15 @@ def test_diff_lists_changed_files_only(workspace: Workspace) -> None:
 def test_diff_marks_a_missing_final_newline() -> None:
     diff = make_diff({"a.py": "x\n"}, {"a.py": "x\ny"})
     assert diff.endswith("+y\n\\ No newline at end of file\n")
+
+
+def test_patch_to_edits_replays_a_patch() -> None:
+    before = {"a.py": "".join(f"line {n}\n" for n in range(30)), "b.py": "x\ny\n"}
+    after = {
+        "a.py": before["a.py"].replace("line 3\n", "three\n").replace("line 25\n", ""),
+        "b.py": "x\nnew\ny\n",
+    }
+    workspace = Workspace(before)
+    for edit in patch_to_edits(make_diff(before, after)):
+        workspace.edit_file(edit.path, edit.old, edit.new)
+    assert workspace.files == after

@@ -10,7 +10,7 @@ import itertools
 import re
 from pathlib import PurePosixPath
 
-from patchgym.actions import ActionError
+from patchgym.actions import ActionError, EditFile
 
 MAX_READ_LINES = 400
 MAX_SEARCH_HITS = 50
@@ -117,3 +117,29 @@ def changed_files(diff: str) -> list[str]:
             name = after[4:] if after[4:] != "/dev/null" else before[4:]
             paths.add(name.split("/", 1)[1])
     return sorted(paths)
+
+
+def patch_to_edits(diff: str) -> list[EditFile]:
+    """Turn each hunk of a unified diff into the edit_file action that does the same."""
+    edits: list[EditFile] = []
+    path, old, new = "", "", ""
+
+    def finish_hunk() -> None:
+        if old or new:
+            edits.append(EditFile(name="edit_file", path=path, old=old, new=new))
+
+    for line in diff.splitlines(keepends=True):
+        if line.startswith(("--- ", "+++ ", "@@")):
+            finish_hunk()
+            old = new = ""
+            if line.startswith("+++ "):
+                path = line[4:].strip().split("/", 1)[1]
+        elif line.startswith("-"):
+            old += line[1:]
+        elif line.startswith("+"):
+            new += line[1:]
+        elif line.startswith(" "):
+            old += line[1:]
+            new += line[1:]
+    finish_hunk()
+    return edits
