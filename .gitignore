@@ -12,3 +12,5 @@ results/calls.json
 site/
 # Personal interview notes
 docs/STUDY_GUIDE.md
+.claude/
+results/*.log
