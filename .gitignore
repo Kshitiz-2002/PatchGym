@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+# Fake runs are disposable. Real runs (results/real-*) are meant to be committed.
+results/fake-*/
+results/calls.json
+site/
+# Personal interview notes
+docs/STUDY_GUIDE.md

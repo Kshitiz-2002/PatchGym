@@ -1,0 +1,2 @@
+# LF everywhere: patches and hashes must not depend on the operating system.
+* text=auto eol=lf
