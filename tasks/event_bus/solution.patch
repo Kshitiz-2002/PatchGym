@@ -1,0 +1,11 @@
+--- a/bus/registry.py
++++ b/bus/registry.py
+@@ -40,7 +40,7 @@
+ 
+     def matching(self, topic: str) -> list[Subscription]:
+         """Subscriptions for this topic, in the order in which they must be called."""
+-        return self._by_topic.get(topic, [])
++        return list(self._by_topic.get(topic, []))
+ 
+     def count(self, topic: str) -> int:
+         return len(self._by_topic.get(topic, []))

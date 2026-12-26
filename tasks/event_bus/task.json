@@ -1,0 +1,7 @@
+{
+  "id": "event_bus",
+  "title": "First signup is missing from the statistics",
+  "difficulty": "medium",
+  "bug_type": "mutation during iteration",
+  "review_status": "needs human check"
+}

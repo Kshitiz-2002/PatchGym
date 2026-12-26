@@ -1,0 +1,7 @@
+{
+  "id": "parking_garage",
+  "title": "Drivers pay for one hour too many",
+  "difficulty": "easy",
+  "bug_type": "boundary condition",
+  "review_status": "needs human check"
+}

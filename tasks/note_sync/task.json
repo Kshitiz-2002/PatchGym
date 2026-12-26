@@ -1,0 +1,7 @@
+{
+  "id": "note_sync",
+  "title": "Deleted notes stay on the other device",
+  "difficulty": "hard",
+  "bug_type": "state lost between modules",
+  "review_status": "needs human check"
+}

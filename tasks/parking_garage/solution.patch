@@ -1,0 +1,11 @@
+--- a/garage/fees.py
++++ b/garage/fees.py
+@@ -7,7 +7,7 @@
+ 
+ def started_hours(minutes: int) -> int:
+     """Number of hours that have been started."""
+-    return minutes // 60 + 1
++    return (minutes + 59) // 60
+ 
+ 
+ def parking_fee(kind: str, minutes: int) -> int:

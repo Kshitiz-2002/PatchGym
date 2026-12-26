@@ -1,0 +1,39 @@
+--- a/notes/codec.py
++++ b/notes/codec.py
+@@ -8,7 +8,13 @@
+ 
+ def encode(notes: Iterable[Note]) -> str:
+     rows = [
+-        {"id": note.id, "text": note.text, "updated_at": note.updated_at} for note in notes
++        {
++            "id": note.id,
++            "text": note.text,
++            "updated_at": note.updated_at,
++            "deleted": note.deleted,
++        }
++        for note in notes
+     ]
+     return json.dumps({"version": 1, "notes": rows})
+ 
+@@ -17,4 +23,7 @@
+     data = json.loads(payload)
+     if data.get("version") != 1:
+         raise ValueError("unsupported payload version")
+-    return [Note(row["id"], row["text"], row["updated_at"]) for row in data["notes"]]
++    return [
++        Note(row["id"], row["text"], row["updated_at"], row.get("deleted", False))
++        for row in data["notes"]
++    ]
+--- a/notes/sync.py
++++ b/notes/sync.py
+@@ -18,7 +18,9 @@
+             self._store.merge(note)
+ 
+         pending = [
+-            note for note in self._store.notes() if note.updated_at > self._pushed_until
++            note
++            for note in self._store.everything()
++            if note.updated_at > self._pushed_until
+         ]
+         if pending:
+             self._server.push(encode(pending))
