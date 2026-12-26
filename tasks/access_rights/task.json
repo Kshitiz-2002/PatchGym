@@ -1,0 +1,7 @@
+{
+  "id": "access_rights",
+  "title": "Revoked rights keep working for some people",
+  "difficulty": "hard",
+  "bug_type": "stale cache",
+  "review_status": "needs human check"
+}

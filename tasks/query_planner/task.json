@@ -1,0 +1,7 @@
+{
+  "id": "query_planner",
+  "title": "A report lists customers it should leave out",
+  "difficulty": "hard",
+  "bug_type": "invalid optimisation",
+  "review_status": "needs human check"
+}

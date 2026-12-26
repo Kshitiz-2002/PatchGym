@@ -1,0 +1,32 @@
+--- a/billing/discount.py
++++ b/billing/discount.py
+@@ -8,4 +8,12 @@
+     total = sum(weights)
+     if total == 0:
+         return [0] * len(weights)
+-    return [divide(cents * weight, total) for weight in weights]
++    parts = []
++    weight_so_far = given_so_far = 0
++    for weight in weights:
++        # Round the running total, so that the errors cannot add up.
++        weight_so_far += weight
++        given = divide(cents * weight_so_far, total)
++        parts.append(given - given_so_far)
++        given_so_far = given
++    return parts
+--- a/billing/refund.py
++++ b/billing/refund.py
+@@ -1,7 +1,6 @@
+ """Returns of single items."""
+ 
+ from billing.invoice import Invoice
+-from billing.money import percent_of
+ 
+ 
+ class Refunds:
+@@ -15,4 +14,4 @@
+             raise ValueError("this item was already returned")
+         line = self._invoice.lines[index]
+         self._returned.add(index)
+-        return line.cents - percent_of(line.cents, self._invoice.discount_percent)
++        return line.cents - self._invoice.line_discounts()[index]

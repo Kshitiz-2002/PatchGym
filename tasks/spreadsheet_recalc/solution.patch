@@ -1,0 +1,28 @@
+--- a/sheet/graph.py
++++ b/sheet/graph.py
+@@ -18,12 +18,17 @@
+         return sorted(name for name, uses in self._uses.items() if cell in uses)
+ 
+     def affected_by(self, cell: str) -> list[str]:
+-        """All cells to calculate again after `cell` has changed, directly or indirectly."""
++        """All cells to calculate again after `cell` has changed, directly or indirectly.
++
++        A cell comes after every affected cell that it uses.
++        """
+         found: list[str] = []
+-        waiting = self.used_by(cell)
+-        while waiting:
+-            name = waiting.pop(0)
+-            if name not in found:
+-                found.append(name)
+-                waiting += self.used_by(name)
+-        return found
++
++        def visit(name: str) -> None:
++            for user in self.used_by(name):
++                if user not in found:
++                    visit(user)
++            found.append(name)
++
++        visit(cell)
++        return found[-2::-1]  # users were added first; leave out `cell` itself

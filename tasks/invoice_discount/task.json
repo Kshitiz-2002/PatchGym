@@ -1,0 +1,7 @@
+{
+  "id": "invoice_discount",
+  "title": "Cents are lost when an order has a discount",
+  "difficulty": "hard",
+  "bug_type": "rounding in two places",
+  "review_status": "needs human check"
+}

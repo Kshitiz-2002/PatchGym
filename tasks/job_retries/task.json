@@ -1,0 +1,7 @@
+{
+  "id": "job_retries",
+  "title": "Jobs are skipped although the job before them worked",
+  "difficulty": "hard",
+  "bug_type": "state machine",
+  "review_status": "needs human check"
+}

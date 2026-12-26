@@ -1,0 +1,38 @@
+--- a/access/roles.py
++++ b/access/roles.py
+@@ -41,6 +41,10 @@
+             current = self._base[current]
+         return result
+ 
++    def built_on(self, role: str) -> list[str]:
++        """The role itself and every role that builds on it, directly or not."""
++        return [name for name in self._rights if role in self.line(name)]
++
+     def all_rights(self, role: str) -> frozenset[str]:
+         """Rights given to the role or to any role that it builds on."""
+         return frozenset().union(*(self._rights[name] for name in self.line(role)))
+--- a/access/service.py
++++ b/access/service.py
+@@ -16,15 +16,19 @@
+ 
+     def grant(self, role: str, right: str) -> None:
+         self._roles.grant(role, right)
+-        self._cache.forget(role)
++        self._forget(role)
+ 
+     def revoke(self, role: str, right: str) -> None:
+         self._roles.revoke(role, right)
+-        self._cache.forget(role)
++        self._forget(role)
+ 
+     def set_base(self, role: str, base: str | None) -> None:
+         self._roles.set_base(role, base)
+-        self._cache.forget(role)
++        self._forget(role)
++
++    def _forget(self, role: str) -> None:
++        for name in self._roles.built_on(role):
++            self._cache.forget(name)
+ 
+     def assign(self, user: str, role: str) -> None:
+         self._roles.line(role)  # raises for unknown roles

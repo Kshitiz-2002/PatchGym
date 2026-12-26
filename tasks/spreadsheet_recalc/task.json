@@ -1,0 +1,7 @@
+{
+  "id": "spreadsheet_recalc",
+  "title": "Totals lag one change behind",
+  "difficulty": "hard",
+  "bug_type": "wrong order of dependent updates",
+  "review_status": "needs human check"
+}

@@ -1,0 +1,23 @@
+--- a/jobs/job.py
++++ b/jobs/job.py
+@@ -21,3 +21,8 @@
+     status: Status = Status.WAITING
+     attempts: int = 0
+     retry_at: float = 0.0
++
++    @property
++    def gave_up(self) -> bool:
++        """Failed, with no attempts left."""
++        return self.status is Status.FAILED and self.attempts >= self.max_attempts
+--- a/jobs/planner.py
++++ b/jobs/planner.py
+@@ -39,7 +39,8 @@
+         changed = False
+         for job in jobs.values():
+             blocked = any(
+-                jobs[name].status in (Status.FAILED, Status.SKIPPED) for name in job.needs
++                jobs[name].gave_up or jobs[name].status is Status.SKIPPED
++                for name in job.needs
+             )
+             if job.status is Status.WAITING and blocked:
+                 job.status = Status.SKIPPED
