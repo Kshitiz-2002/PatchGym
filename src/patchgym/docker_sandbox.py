@@ -111,8 +111,11 @@ class DockerSandbox:
 
     def load(self, files: Files) -> None:
         """Replace the project folder with exactly these files."""
-        self.shell("rm -rf /work/project && mkdir /work/project")
-        self.add(files)
+        self.shell(
+            "rm -rf /work/project && mkdir /work/project && "
+            "tar -x --no-same-owner -C /work/project",
+            stdin=make_tar(files),
+        )
 
     def add(self, files: Files) -> None:
         self.shell("tar -x --no-same-owner -C /work/project", stdin=make_tar(files))
