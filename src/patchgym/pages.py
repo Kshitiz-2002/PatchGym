@@ -4,9 +4,13 @@ Everything that comes from a model, a task or a test run goes through `escape`, 
 carry a policy that forbids scripts altogether. Model output is only ever shown as text.
 """
 
+import json
 from html import escape
 from pathlib import Path
+from typing import Any
 
+from patchgym.report import FAKE_WARNING, make_report
+from patchgym.runner import EpisodeResult, Manifest, load_run
 from patchgym.tasks import Task
 
 STYLE = """
@@ -118,3 +122,109 @@ def review_page(tasks: dict[str, Task]) -> str:
         + table(["Task", "Title", "Difficulty", "Bug type", "Status"], rows)
         + "".join(articles)
     )
+
+
+def results_index(manifest: Manifest, results: list[EpisodeResult]) -> str:
+    warning = f'<p class="fake">{escape(FAKE_WARNING)}</p>' if manifest.fake else ""
+    rows = [
+        [
+            f'<a href="episodes/{escape(_key(result))}.html#step-1">{escape(result.task)}</a>',
+            escape(result.system),
+            str(result.repeat),
+            escape(result.difficulty),
+            "solved" if result.reward else escape(result.failure or ""),
+            escape(result.stop_reason),
+            str(result.steps),
+            f"{result.input_tokens + result.output_tokens:,}",
+        ]
+        for result in results
+    ]
+    headers = ["Task", "System", "Run", "Difficulty", "Result", "Stopped by", "Steps", "Tokens"]
+    return (
+        f"<h1>Run {escape(manifest.name)}</h1>{warning}"
+        f"{text_block(make_report(manifest, results))}"
+        f"<h2>Episodes</h2><p>Open one to replay it step by step.</p>{table(headers, rows)}"
+    )
+
+
+def _key(result: EpisodeResult) -> str:
+    return f"{result.task}__{result.system}__r{result.repeat}"
+
+
+def replay_page(result: EpisodeResult, events: list[dict[str, Any]]) -> str:
+    """One section per event. Links with #step-n move through them, without any script."""
+    shown = [event for event in events if event["kind"] != "start"]
+    last = len(shown) + 1
+    sections = []
+    for number, event in enumerate(shown, start=1):
+        sections.append(_step(number, last, _event_title(event), _event_body(event)))
+    verdict = (
+        f"<p>{escape(result.score.reason)}</p><h3>Diff</h3>{diff_block(result.diff)}"
+        f"<h3>Scoring output</h3>{text_block(result.score.output)}"
+    )
+    sections.append(_step(last, last, f"Scored: reward {result.reward:.0f}", verdict))
+    warning = f'<p class="fake">{escape(FAKE_WARNING)}</p>' if result.fake else ""
+    return (
+        f'<div id="all"><p><a href="../index.html">All episodes</a> · '
+        f'<a href="#step-1">Step by step</a> · <a href="#all">Show everything</a></p>{warning}'
+        f"<h1>{escape(result.task)}</h1><p>{escape(result.system)}, run {result.repeat}. "
+        f"{'Solved' if result.reward else escape(result.failure or '')}, stopped by "
+        f"{escape(result.stop_reason)}.</p>{''.join(sections)}</div>"
+    )
+
+
+def _step(number: int, last: int, title: str, body: str) -> str:
+    back = f'<a href="#step-{number - 1}">Previous</a>' if number > 1 else ""
+    forward = f'<a href="#step-{number + 1}">Next</a>' if number < last else ""
+    return (
+        f'<section class="step" id="step-{number}"><nav>{back}{forward}</nav>'
+        f"<h2>{number} of {last}: {escape(title)}</h2>{body}</section>"
+    )
+
+
+def _event_title(event: dict[str, Any]) -> str:
+    match event["kind"]:
+        case "prompt":
+            return "Prompt"
+        case "reply":
+            return "Model reply with a format error" if event["format_error"] else "Model reply"
+        case "step":
+            return f"Action {event['action']['name']}" + (" (error)" if event["error"] else "")
+        case _:
+            return "Episode stopped"
+
+
+def _event_body(event: dict[str, Any]) -> str:
+    match event["kind"]:
+        case "prompt":
+            return "".join(
+                f"<h3>{escape(message['role'])}</h3>{text_block(message['text'])}"
+                for message in event["messages"]
+            )
+        case "reply":
+            problem = event["format_error"]
+            note = f"<p>Problem: {escape(problem)}</p>" if problem else ""
+            return (
+                f"<p>{event['input_tokens']:,} input and {event['output_tokens']:,} output "
+                f"tokens, {event['latency_seconds']:.1f} s</p>{note}{text_block(event['text'])}"
+            )
+        case "step":
+            fields = "".join(
+                f"<h3>{escape(name)}</h3>{text_block(str(value))}"
+                for name, value in event["action"].items()
+                if name != "name" and value is not None
+            )
+            return f"{fields}<h3>Result</h3>{text_block(event['observation'])}"
+        case _:
+            return text_block(event["observation"])
+
+
+def write_results_pages(run_folder: Path, out: Path) -> None:
+    manifest, results = load_run(run_folder)
+    write_page(out / "index.html", f"Run {manifest.name}", results_index(manifest, results))
+    for result in results:
+        log = run_folder / "episodes" / _key(result) / result.attempt
+        events = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+        write_page(
+            out / "episodes" / f"{_key(result)}.html", result.task, replay_page(result, events)
+        )
