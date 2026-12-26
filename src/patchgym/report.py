@@ -88,6 +88,9 @@ SUMMARY_HEADERS = [
 ]  # fmt: skip
 
 
+COMPARISON_HEADERS = ["Question", "Difference", "Success rate [95% CI]", "Reading"]
+
+
 def comparison_rows(results: list[EpisodeResult]) -> list[list[str]]:
     rows = []
     for first, second, question in COMPARISONS:
@@ -104,6 +107,15 @@ def failure_rows(manifest: Manifest, results: list[EpisodeResult]) -> list[list[
         counts = Counter(result.failure for result in results if result.system == system)
         rows.append([system, *(str(counts[name]) for name in FAILURE_CLASSES)])
     return rows
+
+
+def reading_note(manifest: Manifest) -> str:
+    return (
+        f"The intervals resample the {len(manifest.tasks)} tasks, not the episodes, because "
+        "runs of one task are not independent. With at most 20 tasks this benchmark can only "
+        'show large differences. "No difference shown" does not mean that the systems are '
+        "equally good."
+    )
 
 
 def make_report(manifest: Manifest, results: list[EpisodeResult]) -> str:
@@ -123,18 +135,9 @@ def make_report(manifest: Manifest, results: list[EpisodeResult]) -> str:
             "Averages per episode. The cost uses paid prices, even if the calls were free.",
             markdown_table(SUMMARY_HEADERS, summary_rows(manifest, results)),
             "## Comparisons",
-            markdown_table(
-                ["Question", "Difference", "Success rate [95% CI]", "Reading"],
-                comparison_rows(results),
-            ),
+            markdown_table(COMPARISON_HEADERS, comparison_rows(results)),
             "## Failures",
             markdown_table(["System", *FAILURE_CLASSES], failure_rows(manifest, results)),
         ]
-    parts += [
-        "## How to read this",
-        f"The intervals resample the {len(manifest.tasks)} tasks, not the episodes, because "
-        "runs of one task are not independent. With at most 20 tasks this benchmark can only "
-        'show large differences. "No difference shown" does not mean that the systems are '
-        "equally good.",
-    ]
+    parts += ["## How to read this", reading_note(manifest)]
     return "\n\n".join(parts) + "\n"

@@ -9,7 +9,16 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from patchgym.report import FAKE_WARNING, make_report
+from patchgym.failures import FAILURE_CLASSES
+from patchgym.report import (
+    COMPARISON_HEADERS,
+    FAKE_WARNING,
+    SUMMARY_HEADERS,
+    comparison_rows,
+    failure_rows,
+    reading_note,
+    summary_rows,
+)
 from patchgym.runner import EpisodeResult, Manifest, load_run
 from patchgym.tasks import Task
 
@@ -124,6 +133,10 @@ def review_page(tasks: dict[str, Task]) -> str:
     )
 
 
+def _text_table(headers: list[str], rows: list[list[str]]) -> str:
+    return table(headers, [[escape(cell) for cell in row] for row in rows])
+
+
 def results_index(manifest: Manifest, results: list[EpisodeResult]) -> str:
     warning = f'<p class="fake">{escape(FAKE_WARNING)}</p>' if manifest.fake else ""
     rows = [
@@ -142,7 +155,14 @@ def results_index(manifest: Manifest, results: list[EpisodeResult]) -> str:
     headers = ["Task", "System", "Run", "Difficulty", "Result", "Stopped by", "Steps", "Tokens"]
     return (
         f"<h1>Run {escape(manifest.name)}</h1>{warning}"
-        f"{text_block(make_report(manifest, results))}"
+        f"<p>Model {escape(manifest.model)}, commit {escape(manifest.commit[:10])}, "
+        f"{len(results)} of {len(manifest.episodes())} episodes.</p>"
+        f"<h2>Success and effort</h2><p>Averages per episode.</p>"
+        f"{_text_table(SUMMARY_HEADERS, summary_rows(manifest, results))}"
+        f"<h2>Comparisons</h2>{_text_table(COMPARISON_HEADERS, comparison_rows(results))}"
+        f"<p>{escape(reading_note(manifest))}</p>"
+        f"<h2>Failures</h2>"
+        f"{_text_table(['System', *FAILURE_CLASSES], failure_rows(manifest, results))}"
         f"<h2>Episodes</h2><p>Open one to replay it step by step.</p>{table(headers, rows)}"
     )
 
